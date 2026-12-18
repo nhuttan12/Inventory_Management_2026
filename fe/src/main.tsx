@@ -2,9 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from './app/providers/queryClient'
+import { ToastProvider } from './shared/components/Toast/ToastProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <QueryClientProvider client={queryClient}><ToastProvider><App /></ToastProvider></QueryClientProvider>
   </StrictMode>,
 )
