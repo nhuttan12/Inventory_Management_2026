@@ -1,13 +1,10 @@
-export type ChatMessage = { role: 'user' | 'assistant'; content: string }
+import { api, apiError } from '../../../shared/api/client'
+import type { components } from '../../../shared/api/generated/schema'
+
+export type ChatMessage = Omit<components['schemas']['ChatMessage'], 'role'> & { role: 'user' | 'assistant' }
 
 export async function sendChatMessage(messages: ChatMessage[]): Promise<ChatMessage> {
-  const response = await fetch('/api/chat/messages', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }),
-  })
-  if (!response.ok) {
-    const error: { title?: string; message?: string } = await response.json().catch(() => ({}))
-    throw new Error(error.title || error.message || 'Không thể gửi tin nhắn. Vui lòng thử lại.')
-  }
-  const result: { content: string } = await response.json()
-  return { role: 'assistant', content: result.content }
+  const { data, error, response } = await api.POST('/api/chat/messages', { body: { messages } })
+  if (!response.ok || !data) throw apiError(error)
+  return { role: 'assistant', content: data.content }
 }

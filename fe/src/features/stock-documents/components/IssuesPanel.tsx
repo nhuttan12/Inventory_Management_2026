@@ -1,0 +1,22 @@
+import { useState } from 'react'
+import { LibButton } from '../../../shared/components/LibButton/LibButton'
+import { LibLabel } from '../../../shared/components/LibLabel/LibLabel'
+import { LibText } from '../../../shared/components/LibText/LibText'
+import { Modal } from '../../../shared/components/Modal/Modal'
+import { QueryState } from '../../../shared/components/QueryState/QueryState'
+import { useToast } from '../../../shared/components/Toast/ToastContext'
+import { useConfirmIssue, useIssues } from '../queries/useIssues'
+import { CreateIssueModal } from './CreateIssueModal'
+
+export function IssuesPanel() {
+  const issues = useIssues()
+  const confirm = useConfirmIssue()
+  const toast = useToast()
+  const [selectedId, setSelectedId] = useState<string>()
+  const [confirming, setConfirming] = useState(false)
+  const [creating, setCreating] = useState(false)
+  if (issues.isPending || issues.error) return <QueryState loading={issues.isPending} error={issues.error} onRetry={() => void issues.refetch()}/>
+  const selected = issues.data.find((item) => item.id === selectedId) ?? issues.data[0]
+  return <><div className="mb-4 flex justify-end"><LibButton onClick={() => setCreating(true)} className="min-h-10 rounded-lg bg-[#6d67d4] px-4 text-sm font-semibold text-white">+ Tạo phiếu xuất</LibButton></div><div className="rounded-xl border border-[#eceef2] bg-white p-4 sm:p-6">{!selected ? <LibText as="p" className="py-12 text-center text-sm text-[#858797]">Chưa có phiếu xuất.</LibText> : <><div className="flex flex-wrap gap-2" aria-label="Chọn phiếu xuất">{issues.data.map((item) => <LibButton key={item.id} aria-pressed={item.id === selected.id} onClick={() => setSelectedId(item.id)} className={`min-h-10 rounded-lg border px-3 text-xs ${item.id === selected.id ? 'border-[#a5a0e8] bg-[#f1f0fd] font-semibold text-[#625ccb]' : 'border-[#e9eaf0] text-[#666877]'}`}>{item.issueNo}</LibButton>)}</div><div className="mt-6 flex flex-wrap items-start justify-between gap-3 border-b border-[#f0f0f4] pb-5"><div><LibText as="h2" className="font-semibold text-[#242535]">{selected.issueNo}</LibText><LibText as="p" className="mt-1 text-xs text-[#858797]">{selected.issueDate} · Người nhận: {selected.recipient || 'Chưa có'}</LibText></div><div className="flex items-center gap-2"><LibLabel type={selected.status === 'Confirmed' ? 'completed' : 'neutral'}>{selected.status === 'Confirmed' ? 'Đã xác nhận' : selected.status === 'Cancelled' ? 'Đã hủy' : 'Bản nháp'}</LibLabel>{selected.status === 'Draft' && <LibButton onClick={() => { confirm.reset(); setConfirming(true) }} className="min-h-10 rounded-lg bg-[#6d67d4] px-3 text-xs font-semibold text-white">Xác nhận xuất</LibButton>}</div></div><LibText as="h3" className="mt-5 text-sm font-semibold">Nguyên liệu xuất</LibText><div className="mt-3 grid gap-2">{selected.lines.length ? selected.lines.map((line) => <div key={line.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#eeeef4] p-3"><div><LibText as="strong" className="block text-sm text-[#343544]">{line.productName}</LibText><LibText as="p" className="mt-1 text-xs text-[#999aa8]">{line.sku} · Lô {line.lotCode}</LibText></div><LibText className="text-sm font-semibold text-[#555765]">{line.quantity} {line.unit}</LibText></div>) : <LibText as="p" className="text-xs text-[#858797]">Phiếu chưa có nguyên liệu.</LibText>}</div></>}</div>
+    <Modal open={confirming} title="Xác nhận phiếu xuất" onClose={() => setConfirming(false)}><LibText as="p" className="mt-4 text-sm leading-6 text-[#666877]">Xác nhận xuất phiếu {selected?.issueNo}? Số lượng sẽ được trừ khỏi tồn kho.</LibText>{confirm.error && <LibText as="p" role="alert" className="mt-3 text-xs text-red-600">{confirm.error.message}</LibText>}<div className="mt-5 flex justify-end gap-2"><LibButton onClick={() => setConfirming(false)} className="rounded-lg border border-[#e9eaf0] px-4 py-2 text-sm">Hủy</LibButton><LibButton disabled={confirm.isPending} onClick={async () => { if (!selected) return; try { await confirm.mutateAsync(selected.id); setConfirming(false); toast('Đã xác nhận phiếu xuất.', 'success') } catch { /* Hiển thị lỗi trong hộp thoại. */ } }} className="rounded-lg bg-[#6d67d4] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{confirm.isPending ? 'Đang xử lý...' : 'Xác nhận'}</LibButton></div></Modal>{creating && <CreateIssueModal onClose={() => setCreating(false)} onCreated={(id) => { setSelectedId(id); setCreating(false) }}/>}</>
+}

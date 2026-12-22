@@ -64,6 +64,7 @@ Không bắt buộc tạo tất cả thư mục con cho feature nhỏ. Khi chuy�
 - TypeScript: mô tả kiểu request/response theo hợp đồng API; xử lý dữ liệu không tin cậy ở biên. Không dùng entity backend trực tiếp như kiểu form nếu mục đích khác nhau.
 - State cục bộ đặt gần nơi sử dụng; chỉ đưa lên feature hoặc app khi nhiều nơi thực sự cần. Dùng TanStack Query cho server state: `app/providers/queryClient.ts` cấu hình QueryClient; mỗi feature đặt API trong `api/`, query và mutation hooks trong `queries/`. Không tự động retry mutation ghi dữ liệu. Không mặc định cài state manager, router hay UI kit khi project chưa chọn.
 - Frontend gọi `/api` qua Vite proxy development tới backend HTTP `localhost:5113`; cấu hình môi trường triển khai cần proxy tương ứng. `features/ai-chat/queries/useSendChatMessage.ts` là mẫu mutation; không đưa API key model vào frontend.
+- Kiểu API được sinh từ OpenAPI backend bằng `npm run api:generate` khi backend Development đang chạy; không chỉnh `shared/api/generated/schema.d.ts` thủ công. Gọi API qua `shared/api/client.ts` và đặt query hook trong feature; dùng lại schema được sinh, xử lý loading/rỗng/lỗi.
 - API và cấu hình nằm phía client chỉ chứa thông tin công khai. Biến Vite bắt đầu bằng `VITE_` đều có thể lộ; không đưa khóa AI hoặc secret lên frontend.
 - Mỗi màn hình có trạng thái loading, rỗng, lỗi và thành công khi phù hợp; sử dụng label, bàn phím và thông báo lỗi dễ tiếp cận, bố cục responsive.
 - Chat nhập kho: hỗ trợ hỏi lại thông tin thiếu; tải mẫu Excel và upload file; hiển thị lỗi theo sheet/dòng/cột, bản xem trước và xác nhận rõ ràng. Không coi phản hồi AI là xác nhận nhập kho thành công nếu backend chưa trả kết quả.
@@ -116,4 +117,14 @@ Thiết kế theo phong cách **Minimalism kết hợp Bento Grid**, trên nền
 
 ## Kiểm tra trước khi hoàn tất
 
-Chạy `npm run lint` và `npx tsc -b` trong `fe/` khi thay đổi code để kiểm tra lỗi; không chạy build chỉ nhằm kiểm tra lỗi. Chạy test liên quan nếu đã có. Với thay đổi giao diện, kiểm tra các trạng thái chính và responsive. Không báo là đã kiểm tra những bước chưa chạy.
+Phiên đăng nhập được kiểm tra qua `GET /api/auth/me` và TanStack Query; cookie phiên HttpOnly do backend quản lý, frontend không đọc hoặc lưu token trong localStorage. Phân biệt trạng thái đang kiểm tra, chưa đăng nhập, đã đăng nhập và lỗi kết nối.
+
+Chạy `npm run lint` và `npx tsc --noEmit -p tsconfig.app.json` trong `fe/` khi thay đổi code để kiểm tra lỗi; không chạy build chỉ nhằm kiểm tra lỗi. Chạy test liên quan nếu đã có. Với thay đổi giao diện, kiểm tra các trạng thái chính và responsive. Không báo là đã kiểm tra những bước chưa chạy.
+
+Danh mục nhóm món, size và tùy chọn thực đơn lấy từ `GET /api/menu/metadata`, kể cả khi chưa có món tham chiếu; dùng TanStack Query theo feature và làm mới cache `menu` sau thao tác ghi. `LibInput` hỗ trợ text, search, password, number và date; dùng `LibSelect` cho danh sách chọn, `LibChoice` cho checkbox/radio và `LibDateRangeModal` cho khoảng ngày. Thẻ HTML gốc được dùng bên trong chính các component Lib.
+
+Ở báo cáo, tồn kho là trạng thái hiện tại; khoảng ngày lọc phiếu nhập và xuất theo ngày phiếu, không suy diễn doanh thu khi chưa có dữ liệu thanh toán. Ảnh riêng của món lấy qua API có xác thực, dùng `DrinkImage` và `LibImage`, dự phòng bằng ảnh nhóm nếu chưa có ảnh. Sau khi sửa ảnh hoặc món phải làm mới cache thực đơn. Giỏ bán hàng lưu qua API sau khi nhân viên xác nhận; khi hoàn thành đơn, nguyên liệu được trừ theo công thức đã cấu hình.
+
+Cài đặt nội bộ quản lý tên, điện thoại, địa chỉ quán và ngưỡng tồn tối thiểu theo nguyên liệu. Dùng query theo feature, làm mới cache liên quan sau khi lưu; ngưỡng gửi kèm giá trị đã quan sát để backend phát hiện thay đổi đồng thời. Không lưu trạng thái phiên hoặc token trong localStorage.
+
+Nhập Excel gồm tải mẫu, kiểm tra file và xem trước, rồi tạo đợt nháp. Xác nhận đợt nhập là thao tác riêng để cập nhật tồn. API Excel kiểm tra quyền `inventory.write`; các file lỗi không tạo một phần đợt.

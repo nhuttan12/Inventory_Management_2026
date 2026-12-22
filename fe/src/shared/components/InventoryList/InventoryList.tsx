@@ -5,9 +5,9 @@ import { LibInput } from '../LibInput/LibInput'
 import { LibTable, type LibTableColumn } from '../LibTable/LibTable'
 
 export type InventoryRow = { id: string; title: string; subtitle: string; cells: { label: string; value: ReactNode }[]; searchText: string }
-type InventoryListProps = { title: string; description: string; icon: IconName; searchPlaceholder: string; rows: InventoryRow[] }
+type InventoryListProps = { title: string; description: string; icon: IconName; searchPlaceholder: string; rows: InventoryRow[]; action?: ReactNode }
 
-export function InventoryList({ title, description, icon, searchPlaceholder, rows }: InventoryListProps) {
+export function InventoryList({ title, description, icon, searchPlaceholder, rows, action }: InventoryListProps) {
   const [query, setQuery] = useState('')
   const inputId = useId()
   const normalized = query.trim().toLocaleLowerCase('vi')
@@ -20,6 +20,7 @@ export function InventoryList({ title, description, icon, searchPlaceholder, row
     <div className="mb-8 flex flex-wrap items-start gap-4">
       <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#efedfd] text-[#6d67d4]"><Icon name={icon} size={21}/></div>
       <div><LibText as="h1" className="text-2xl font-bold tracking-tight text-[#242535]">{title}</LibText><LibText as="p" className="mt-2 text-[13px] leading-relaxed text-[#858797]">{description}</LibText></div>
+      {action && <div className="ml-auto">{action}</div>}
     </div>
     <div className="rounded-xl border border-[#eceef2] bg-white shadow-[0_2px_6px_rgba(25,27,54,0.015)]">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#f0f0f4] p-5">

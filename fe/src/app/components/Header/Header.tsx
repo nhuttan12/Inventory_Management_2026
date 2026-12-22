@@ -5,12 +5,15 @@ import { LibButton } from '../../../shared/components/LibButton/LibButton'
 import { LibText } from '../../../shared/components/LibText/LibText'
 import { Modal } from '../../../shared/components/Modal/Modal'
 import { LibInput } from '../../../shared/components/LibInput/LibInput'
+import { useLogout, useSession } from '../../../features/auth/queries/useSession'
 
 type RecentDocument = { code: string; name: string; type: string }
 type HeaderProps = { menuOpen: boolean; onToggleMenu: () => void; recentDocuments: RecentDocument[]; currentPage: string }
 
 export function Header({ menuOpen, onToggleMenu, recentDocuments, currentPage }: HeaderProps) {
-  const [activeModal, setActiveModal] = useState<'notifications' | 'login' | null>(null)
+  const [activeModal, setActiveModal] = useState<'notifications' | 'login' | 'account' | null>(null)
+  const session = useSession()
+  const logout = useLogout()
   const [searchOpen, setSearchOpen] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
@@ -33,7 +36,7 @@ export function Header({ menuOpen, onToggleMenu, recentDocuments, currentPage }:
   }, [searchOpen])
 
   return <>
-    <header className="topbar relative">
+    <header className="topbar sticky top-0 z-[8] !bg-white">
       <div className="breadcrumb">
         <LibButton className="mobile-menu icon-button" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen} aria-controls="main-sidebar" onClick={onToggleMenu}><Icon name="menu"/></LibButton>
         <LibText>Workspace</LibText><Icon name="chevron" size={13}/><LibText as="strong">{currentPage}</LibText>
@@ -50,12 +53,17 @@ export function Header({ menuOpen, onToggleMenu, recentDocuments, currentPage }:
           </> : <LibButton className="icon-button" aria-label="Tìm kiếm" aria-expanded={false} onClick={() => { setQuery(''); setSearchOpen(true) }}><Icon name="search"/></LibButton>}
         </div>
         <LibButton className="icon-button" aria-label="Thông báo" onClick={() => setActiveModal('notifications')}><Icon name="bell"/></LibButton>
-        <LibButton className="login-trigger" onClick={() => setActiveModal('login')}>Đăng nhập</LibButton>
+        {session.isPending ? <LibButton className="login-trigger opacity-60" disabled>Đang kiểm tra...</LibButton> : session.isError ? <LibButton className="login-trigger" onClick={() => void session.refetch()}>Thử lại phiên</LibButton> : session.data ? <LibButton className="login-trigger max-w-36 truncate" onClick={() => { logout.reset(); setActiveModal('account') }}>{session.data.displayName}</LibButton> : <LibButton className="login-trigger" onClick={() => setActiveModal('login')}>Đăng nhập</LibButton>}
       </div>
     </header>
     {activeModal === 'notifications' && <Modal open title="Thông báo" onClose={closeModal}>
       <div className="py-9 text-center"><div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-[#f0effd] text-[#746ed0]"><Icon name="bell" size={22}/></div><LibText as="p" className="text-sm font-semibold text-[#343544]">Chưa có thông báo</LibText><LibText as="p" className="mt-2 text-xs leading-relaxed text-[#858797]">Thông báo sẽ xuất hiện tại đây khi chức năng được kết nối.</LibText></div>
     </Modal>}
     {activeModal === 'login' && <LoginModal open onClose={closeModal}/>}
+    {activeModal === 'account' && session.data && <Modal open title="Tài khoản" onClose={closeModal}>
+      <LibText as="p" className="mt-4 text-sm font-semibold text-[#343544]">{session.data.displayName}</LibText>
+      {logout.error && <LibText as="p" role="alert" className="mt-3 text-xs text-red-600">{logout.error.message}</LibText>}
+      <LibButton disabled={logout.isPending} onClick={async () => { try { await logout.mutateAsync(); closeModal() } catch { /* Hiển thị lỗi trong hộp thoại. */ } }} className="mt-5 w-full rounded-lg bg-[#6d67d4] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{logout.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}</LibButton>
+    </Modal>}
   </>
 }

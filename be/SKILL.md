@@ -57,6 +57,8 @@ Database/schema SQL Server là nguồn chuẩn cho cấu trúc dữ liệu. Khô
 
 Tên bảng/cột theo README: `dbo`, PascalCase, bảng số nhiều, `Id`, khóa ngoại như `ProductId`, kiểu `decimal` cho số lượng và `rowversion` cho concurrency. Hệ thống có một kho logic: `Receipts` → `ReceiptBatches` → `ReceiptLots` → `LotProducts`; tồn theo `LotProductId`. Phần tạo bảng ban đầu trong `../script/schema/InventorySchema.sql` chỉ chạy trên database trống. Database constraints vẫn là lớp bảo vệ cuối; validation trong ứng dụng cần đưa lỗi dễ hiểu.
 
+Đã scaffold `Infrastructure/Persistence/Generated/InventoryDbContext.cs` và models từ SQL Server LocalDB bằng lệnh trong `script/README.md`, với `dotnet-ef` 10.0.12 và EF runtime 10.0.15. Gọi stored procedure có tham số qua `IStoredProcedureExecutor`; view dành cho truy vấn dữ liệu, function dành cho tính toán nghiệp vụ và procedure điều phối. Giữ transaction khi gọi nhiều procedure; không ghép SQL trực tiếp từ request. Model scaffold là nguồn tham chiếu database-first. Middleware kiểm tra phiên và quyền `inventory.read/write`, `menu.read/write`, `sales.read/write`, `staff.manage` theo nhóm API; chat yêu cầu `inventory.read`. Các yêu cầu ghi cần `X-Requested-With: XMLHttpRequest`. Phiếu nhập và xuất lấy người tạo từ phiên, không tin ID trong body. Kiểm kê khóa số dư và đối chiếu tồn đã quan sát trước khi ghi biến động.
+
 ## Nghiệp vụ kho và AI
 
 - Xác nhận từng đợt nhập, không phải tạo phiếu tổng, mới làm tăng tồn. Xác nhận đợt nhập hoặc phiếu xuất phải kiểm tra quyền, dữ liệu và trạng thái hiện tại; ghi biến động, số dư theo sản phẩm trong lô và trạng thái trong một transaction. Kiểm soát đồng thời, chống xác nhận trùng và không cho xuất vượt tồn nếu chính sách không cho phép.
@@ -68,3 +70,9 @@ Tên bảng/cột theo README: `dbo`, PascalCase, bảng số nhiều, `Id`, kh�
 ## Kiểm tra trước khi hoàn tất
 
 Chạy `dotnet build be.csproj`; chạy test liên quan nếu đã có. Thay đổi SQL cần được kiểm tra trên database test phù hợp, bao gồm ràng buộc, cập nhật đồng thời và dữ liệu cũ khi liên quan. Báo rõ các bước không thể thực hiện; không mặc định project đã có test hay database.
+
+Chạy hồi quy `dotnet test be.tests/be.tests.csproj` từ thư mục gốc trước khi chạy backend. Test HTTP thông thường dùng `IInventoryReader` giả lập, không gọi Gemini hay database thật. Bài kiểm thử SQL Server tách biệt chỉ chạy khi đặt `INVENTORY_TEST_LOCALDB=1`, sử dụng instance LocalDB kiểm thử `InventoryRegression_20261218`, tạo database tạm từ schema rồi xóa chính database đó; không trỏ vào database thật.
+
+Quản lý nhân viên và vai trò dùng quyền `staff.manage`, gọi stored procedure trong transaction và không cho tự khóa hoặc xóa quyền quản trị cuối cùng. Kiểm kê ghi nhận chênh lệch theo lô, lý do, người dùng và số tồn được đối chiếu trước khi ghi.
+
+Thông tin quán và ảnh riêng của món lưu trong database; đọc qua view hoặc procedure, cập nhật qua procedure có tham số. API ảnh giới hạn 3 MB, chấp nhận PNG/JPEG/WebP, kiểm tra chữ ký file và trả `X-Content-Type-Options: nosniff`. API cài đặt đọc bằng quyền `menu.read`, ghi thông tin quán bằng `staff.manage`; thay ngưỡng tồn dùng `inventory.write` và đối chiếu giá trị cũ để tránh ghi đè đồng thời.
