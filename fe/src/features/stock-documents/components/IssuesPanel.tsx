@@ -8,11 +8,11 @@ import { useToast } from '../../../shared/components/Toast/ToastContext'
 import { useConfirmIssue, useIssues } from '../queries/useIssues'
 import { CreateIssueModal } from './CreateIssueModal'
 
-export function IssuesPanel() {
+export function IssuesPanel({ initialId }: { initialId?: string }) {
   const issues = useIssues()
   const confirm = useConfirmIssue()
   const toast = useToast()
-  const [selectedId, setSelectedId] = useState<string>()
+  const [selectedId, setSelectedId] = useState<string | undefined>(initialId)
   const [confirming, setConfirming] = useState(false)
   const [creating, setCreating] = useState(false)
   if (issues.isPending || issues.error) return <QueryState loading={issues.isPending} error={issues.error} onRetry={() => void issues.refetch()}/>

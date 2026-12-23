@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using be.Infrastructure.Persistence;
 using System.Security.Claims;
+using be.Features.Notifications;
 
 namespace be.Features.Receipts;
 
@@ -87,7 +88,7 @@ public static class ReceiptCommands
             catch (Exception ex) when (ex is SqlException or InventoryConfigurationException) { return Unavailable(); }
         }).WithName("CreateReceiptBatch").ProducesProblem(503);
 
-        group.MapPost("/{receiptId:guid}/batches/{batchId:guid}/confirm", async Task<Results<Ok<CreatedInventoryRecord>, Conflict<ProblemDetails>, ProblemHttpResult>> (Guid receiptId, Guid batchId, IStoredProcedureExecutor procedures, CancellationToken ct) =>
+        group.MapPost("/{receiptId:guid}/batches/{batchId:guid}/confirm", async Task<Results<Ok<CreatedInventoryRecord>, Conflict<ProblemDetails>, ProblemHttpResult>> (Guid receiptId, Guid batchId, IStoredProcedureExecutor procedures, NotificationSocket sockets, CancellationToken ct) =>
         {
             try
             {
@@ -97,7 +98,9 @@ public static class ReceiptCommands
                 command.Parameters.AddWithValue("@batch", batchId); command.Parameters.AddWithValue("@receipt", receiptId);
                 var confirmed = (bool)(await command.ExecuteScalarAsync(ct))!;
                 if (!confirmed) return Conflict("Đợt không tồn tại, không còn là bản nháp hoặc chưa đủ sản phẩm hợp lệ.");
+                await NotificationEndpoints.CreateStockAsync(procedures, conn, tx, "receipt", batchId, ct);
                 await tx.CommitAsync(ct);
+                await sockets.ChangedAsync();
                 return TypedResults.Ok(new CreatedInventoryRecord(batchId));
             }
             catch (Exception ex) when (ex is SqlException or InventoryConfigurationException) { return Unavailable(); }

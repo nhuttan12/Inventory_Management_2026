@@ -22,7 +22,7 @@ export function useLogin() {
     if (response.status === 429) throw new Error('Bạn thử đăng nhập quá nhiều lần. Vui lòng thử lại sau.')
     if (!response.ok || !data) throw apiError(error)
     return data
-  }, onSuccess: (user) => { for (const key of ['staff', 'sales', 'recipe', 'stock', 'inventory', 'menu', 'settings']) queryClient.removeQueries({ queryKey: [key] }); queryClient.setQueryData(sessionKey, user); void queryClient.invalidateQueries({ queryKey: ['inventory'] }); void queryClient.invalidateQueries({ queryKey: ['menu'] }) } })
+  }, onSuccess: (user) => { for (const key of ['staff', 'sales', 'recipe', 'stock', 'inventory', 'menu', 'settings', 'search', 'notifications']) queryClient.removeQueries({ queryKey: [key] }); queryClient.setQueryData(sessionKey, user); void queryClient.invalidateQueries({ queryKey: ['inventory'] }); void queryClient.invalidateQueries({ queryKey: ['menu'] }) } })
 }
 
 export function useLogout() {
@@ -30,5 +30,5 @@ export function useLogout() {
   return useMutation({ mutationFn: async () => {
     const { error, response } = await api.POST('/api/auth/logout', { headers: requestHeaders })
     if (!response.ok) throw apiError(error)
-  }, onSuccess: () => { for (const key of ['staff', 'sales', 'recipe', 'stock', 'inventory', 'menu', 'settings']) queryClient.removeQueries({ queryKey: [key] }); queryClient.setQueryData(sessionKey, null) } })
+  }, onSuccess: () => { for (const key of ['staff', 'sales', 'recipe', 'stock', 'inventory', 'menu', 'settings', 'search', 'notifications']) queryClient.removeQueries({ queryKey: [key] }); queryClient.setQueryData(sessionKey, null) } })
 }

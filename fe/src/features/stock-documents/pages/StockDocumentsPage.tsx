@@ -22,12 +22,12 @@ const columns: LibTableColumn<LotProduct>[] = [
   { key: 'expiry', title: 'Hạn sử dụng', render: (item) => item.expiryDate ?? 'Không có' },
 ]
 
-export function StockDocumentsPage({ openImport = false }: { openImport?: boolean }) {
-  const [type, setType] = useState<'receipts' | 'issues'>('receipts')
-  return <><div className="mx-auto max-w-[1500px] px-4 pt-7 sm:px-8 lg:px-10"><div className="inline-flex rounded-lg border border-[#e9eaf0] bg-white p-1" aria-label="Loại phiếu"><LibButton aria-pressed={type === 'receipts'} onClick={() => setType('receipts')} className={`min-h-9 rounded-md px-4 text-xs font-semibold ${type === 'receipts' ? 'bg-[#efedfd] text-[#625ccb]' : 'text-[#858797]'}`}>Phiếu nhập</LibButton><LibButton aria-pressed={type === 'issues'} onClick={() => setType('issues')} className={`min-h-9 rounded-md px-4 text-xs font-semibold ${type === 'issues' ? 'bg-[#efedfd] text-[#625ccb]' : 'text-[#858797]'}`}>Phiếu xuất</LibButton></div></div>{type === 'receipts' ? <ReceiptDetails openImport={openImport}/> : <section className="mx-auto max-w-[1500px] px-4 pb-10 pt-6 sm:px-8 lg:px-10"><div className="mb-6 flex items-start gap-4"><div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#efedfd] text-[#6d67d4]"><Icon name="file" size={21}/></div><div><LibText as="h1" className="text-2xl font-bold tracking-tight text-[#242535]">Phiếu xuất</LibText><LibText as="p" className="mt-2 text-[13px] text-[#858797]">Theo dõi nguyên liệu xuất từ các lô đã xác nhận.</LibText></div></div><IssuesPanel/></section>}</>
+export function StockDocumentsPage({ openImport = false, initialType = 'receipts', initialId, initialBatchId }: { openImport?: boolean; initialType?: 'receipts' | 'issues'; initialId?: string; initialBatchId?: string }) {
+  const [type, setType] = useState<'receipts' | 'issues'>(initialType)
+  return <><div className="mx-auto max-w-[1500px] px-4 pt-7 sm:px-8 lg:px-10"><div className="inline-flex rounded-lg border border-[#e9eaf0] bg-white p-1" aria-label="Loại phiếu"><LibButton aria-pressed={type === 'receipts'} onClick={() => setType('receipts')} className={`min-h-9 rounded-md px-4 text-xs font-semibold ${type === 'receipts' ? 'bg-[#efedfd] text-[#625ccb]' : 'text-[#858797]'}`}>Phiếu nhập</LibButton><LibButton aria-pressed={type === 'issues'} onClick={() => setType('issues')} className={`min-h-9 rounded-md px-4 text-xs font-semibold ${type === 'issues' ? 'bg-[#efedfd] text-[#625ccb]' : 'text-[#858797]'}`}>Phiếu xuất</LibButton></div></div>{type === 'receipts' ? <ReceiptDetails openImport={openImport} initialId={initialType === 'receipts' ? initialId : undefined} initialBatchId={initialBatchId}/> : <section className="mx-auto max-w-[1500px] px-4 pb-10 pt-6 sm:px-8 lg:px-10"><div className="mb-6 flex items-start gap-4"><div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#efedfd] text-[#6d67d4]"><Icon name="file" size={21}/></div><div><LibText as="h1" className="text-2xl font-bold tracking-tight text-[#242535]">Phiếu xuất</LibText><LibText as="p" className="mt-2 text-[13px] text-[#858797]">Theo dõi nguyên liệu xuất từ các lô đã xác nhận.</LibText></div></div><IssuesPanel initialId={initialType === 'issues' ? initialId : undefined}/></section>}</>
 }
 
-function ReceiptDetails({ openImport }: { openImport: boolean }) {
+function ReceiptDetails({ openImport, initialId, initialBatchId }: { openImport: boolean; initialId?: string; initialBatchId?: string }) {
   const receipts = useReceipts()
   const confirmBatch = useConfirmBatch()
   const showToast = useToast()
@@ -35,8 +35,8 @@ function ReceiptDetails({ openImport }: { openImport: boolean }) {
   const [creating, setCreating] = useState(false)
   const [creatingBatch, setCreatingBatch] = useState(false)
   const [importing, setImporting] = useState(openImport)
-  const [receiptId, setReceiptId] = useState<string>()
-  const [batchId, setBatchId] = useState<string>()
+  const [receiptId, setReceiptId] = useState<string | undefined>(initialId)
+  const [batchId, setBatchId] = useState<string | undefined>(initialBatchId)
   const [lotId, setLotId] = useState<string>()
   if (receipts.isPending || receipts.error) return <QueryState loading={receipts.isPending} error={receipts.error} onRetry={() => void receipts.refetch()}/>
   const receipt = receipts.data.find((item) => item.id === receiptId) ?? receipts.data[0]

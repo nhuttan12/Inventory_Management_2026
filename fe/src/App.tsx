@@ -1,6 +1,6 @@
 import { LibInput } from './shared/components/LibInput/LibInput'
 import { Icon, type IconName } from './shared/components/Icon/Icon'
-import { Header } from './app/components/Header/Header'
+import { Header, type SearchTarget } from './app/components/Header/Header'
 import { LibText } from './shared/components/LibText/LibText'
 import { LibButton } from './shared/components/LibButton/LibButton'
 import { LibLabel, type LibLabelType } from './shared/components/LibLabel/LibLabel'
@@ -46,6 +46,7 @@ function App() {
   const recent: { code: string; type: string; name: string; date: string; status: string; statusType: LibLabelType; down: boolean }[] = (receiptsQuery.data ?? []).slice(0, 3).map((item) => ({ code: item.receiptNo, type: 'Nhập kho', name: item.supplierName || 'Chưa có nhà cung cấp', date: item.receiptDate, status: item.status === 'Closed' ? 'Đã đóng' : item.status === 'Open' ? 'Đang mở' : item.status === 'Cancelled' ? 'Đã hủy' : 'Bản nháp', statusType: item.status === 'Closed' ? 'completed' : item.status === 'Open' ? 'inProgress' : 'neutral', down: true }))
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia('(min-width: 701px)').matches)
   const [page, setPage] = useState('Tổng quan')
+  const [target, setTarget] = useState<(SearchTarget & { nonce: number }) | null>(null)
   const [openExcelImport, setOpenExcelImport] = useState(false)
   const showToast = useToast()
   const setNotice = (message: string) => { if (message) showToast(message) }
@@ -61,6 +62,7 @@ function App() {
     })
   }
   const chooseNav = (label: string) => {
+    setTarget(null)
     setOpenExcelImport(false)
     if (window.matchMedia('(max-width: 700px)').matches) setMenuOpen(false)
     if (label === 'Trợ lý AI') {
@@ -70,6 +72,13 @@ function App() {
     }
     setPage(label)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const navigateToResult = (value: SearchTarget) => {
+    const pages: Record<string, string> = { product: 'Nguyên liệu', menu: 'Thực đơn', receipt: 'Phiếu kho', issue: 'Phiếu kho', sale: 'Bán hàng' }
+    const destination = pages[value.kind]
+    if (!destination) return
+    chooseNav(destination)
+    setTarget({ ...value, nonce: Date.now() })
   }
   return <div className={`app-shell ${menuOpen ? 'menu-is-open' : 'menu-is-closed'}`}>
     {menuOpen && <LibButton className="sidebar-backdrop" onClick={() => setMenuOpen(false)} aria-label="Đóng menu" tabIndex={-1}/>}
@@ -81,8 +90,8 @@ function App() {
       <div className="nav-label">KHÔNG GIAN LÀM VIỆC</div><nav className="nav">{nav.map((item) => <LibButton key={item.label} className={item.label === page ? 'nav-item active' : 'nav-item'} aria-current={item.label === page ? 'page' : undefined} onClick={() => chooseNav(item.label)}><Icon name={item.icon}/><LibText>{item.label}</LibText>{item.label === 'Trợ lý AI' && <LibText className="nav-new">MỚI</LibText>}</LibButton>)}</nav>
       <div className="sidebar-bottom shrink-0"><LibButton className={page === 'Cài đặt' ? 'nav-item active' : 'nav-item'} onClick={() => chooseNav('Cài đặt')}><Icon name="settings"/><LibText>Cài đặt</LibText></LibButton><div className="profile"><div className="avatar">{session.data?.displayName?.slice(0, 1).toLocaleUpperCase('vi') ?? '•'}</div><div><LibText as="strong">{session.data?.displayName ?? 'Chưa đăng nhập'}</LibText><LibText>{session.data ? 'Tài khoản nội bộ' : 'Đăng nhập để làm việc'}</LibText></div></div></div>
     </aside>
-    <main className="main"><Header currentPage={page} menuOpen={menuOpen} onToggleMenu={() => setMenuOpen(!menuOpen)} recentDocuments={recent}/>
-      {page === 'Nguyên liệu' ? <ProductsPage/> : page === 'Kho hàng' ? <WarehousesPage/> : page === 'Phiếu kho' ? <StockDocumentsPage openImport={openExcelImport}/> : page === 'Thực đơn' ? <MenuPage/> : page === 'Bán hàng' ? <SalesPage/> : page === 'Nhân viên' ? <StaffPage/> : page === 'Báo cáo' ? <ReportsPage/> : page === 'Cài đặt' ? <SettingsPage/> : <div className="content">
+    <main className="main"><Header currentPage={page} menuOpen={menuOpen} onToggleMenu={() => setMenuOpen(!menuOpen)} onNavigate={navigateToResult}/>
+      {page === 'Nguyên liệu' ? <ProductsPage key={target?.nonce ?? 'products'} initialSearch={target?.kind === 'product' ? target.code : undefined}/> : page === 'Kho hàng' ? <WarehousesPage/> : page === 'Phiếu kho' ? <StockDocumentsPage key={target?.nonce ?? 'documents'} openImport={openExcelImport} initialType={target?.kind === 'issue' ? 'issues' : 'receipts'} initialId={target?.kind === 'issue' || target?.kind === 'receipt' ? target.id : undefined} initialBatchId={target?.kind === 'receipt' ? target.detailId ?? undefined : undefined}/> : page === 'Thực đơn' ? <MenuPage key={target?.nonce ?? 'menu'} initialItemId={target?.kind === 'menu' ? target.id : undefined}/> : page === 'Bán hàng' ? <SalesPage key={target?.nonce ?? 'sales'} initialOrderId={target?.kind === 'sale' ? target.id : undefined}/> : page === 'Nhân viên' ? <StaffPage/> : page === 'Báo cáo' ? <ReportsPage/> : page === 'Cài đặt' ? <SettingsPage/> : <div className="content">
         <div className="welcome"><div><div className="eyebrow"><LibText className="green-dot"/> {shop.data?.shopName ?? 'KHÔNG GIAN LÀM VIỆC CỦA BẠN'}</div><LibText as="h1">Chào mừng trở lại <LibText>✳</LibText></LibText><LibText as="p">Mọi thứ trong kho của bạn, gọn gàng ở một nơi.</LibText></div><div className="date-button"><Icon name="clock" size={15}/> Tổng quan hôm nay <LibText>⌄</LibText></div></div>
         <div className="section-heading"><div><LibText as="h2">Tổng quan kho hàng</LibText><LibText as="p">Theo dõi hoạt động và tình trạng kho của bạn.</LibText></div></div>
         <section className="metrics" aria-label="Tổng quan kho hàng">

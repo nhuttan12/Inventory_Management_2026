@@ -25,5 +25,28 @@ Phạm vi là hệ thống quản lý nội bộ. Thanh toán nằm ngoài đợ
 
 ## Còn lại
 
-- [ ] AI hiểu hội thoại, tra cứu dữ liệu, hỏi thông tin thiếu và hỗ trợ xem trước, xác nhận tác vụ nhập kho.
+### AI agent
+
+- [ ] Nhận diện yêu cầu và ngữ cảnh hội thoại để chọn tác vụ phù hợp; hỏi lại thông tin còn thiếu hoặc chưa rõ.
+- [ ] Kết nối AI với các công cụ backend được phép để tra cứu sản phẩm, tồn kho và phiếu kho theo quyền của người dùng.
+- [ ] Hỗ trợ nhập kho qua chat: thu thập phiếu, đợt, lô và nguyên liệu; kiểm tra dữ liệu, hiển thị bản xem trước và chờ người dùng xác nhận trước khi thực hiện tác vụ ghi.
+- [ ] Lưu và tải lại lịch sử hội thoại theo người dùng; hiện lịch sử chỉ được giữ ở trình duyệt.
+- [ ] Kiểm thử hội thoại nhiều lượt, thiếu thông tin, dữ liệu không hợp lệ, phân quyền và thao tác xác nhận nhập kho.
+
+### Nguyên liệu và thực đơn
+
+- [x] Thêm giao diện sửa nguyên liệu: tên, SKU, đơn vị và trạng thái; API riêng giữ nguyên ngưỡng tồn và báo lỗi trùng SKU.
+- [x] Cho phép sửa giá của size đã gắn với món; bổ sung API và kiểm tra dữ liệu, giữ nguyên giá đơn đã lưu.
+- [x] Cho phép sửa nhóm món, size, nhóm tùy chọn và lựa chọn/topping, bao gồm giá phụ thu và giới hạn lựa chọn.
+- [x] Kiểm thử trên giao diện và API các thay đổi nguyên liệu, giá và phân loại, làm mới dữ liệu sau khi lưu; hồi quy LocalDB 11/11, TypeScript và lint thành công.
+
+### Thông báo và tìm kiếm
+
+- [x] Kết nối chuông thông báo với dữ liệu thực theo tài khoản; lưu trạng thái đã đọc và cập nhật thời gian thực qua WebSocket khi xác nhận nhập/xuất kho.
+- [x] Tìm kiếm nguyên liệu, món, phiếu nhập/xuất và mã đơn bán theo quyền trên toàn bộ dữ liệu, hiển thị tối đa 100 kết quả và điều hướng đến bản ghi.
+- [x] Kiểm thử tìm kiếm, trạng thái rỗng, yêu cầu không hợp lệ, phân quyền, trạng thái đã đọc theo người dùng và tín hiệu WebSocket; kiểm tra trực tiếp chuông, tìm kiếm và điều hướng trên giao diện.
+
+### Kiểm thử giao diện
+
 - [ ] Kiểm thử đầy đủ từng luồng nhập Excel, đơn bán và công thức trên cả desktop và mobile; hiện đã kiểm tra một phần trên hai kích thước giả lập, chưa kiểm tra thiết bị thật.
+- [ ] Cập nhật file Excel kết quả kiểm thử sau khi hoàn thành các trường hợp mới, ghi rõ môi trường và kết quả thực tế.

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using be.Infrastructure.Persistence;
 using System.Security.Claims;
+using be.Features.Notifications;
 
 namespace be.Features.Issues;
 
@@ -50,7 +51,7 @@ public static class IssueCommands
             catch (SqlException ex) when (ex.Number is 2601 or 2627) { return Conflict("Mã phiếu xuất đã tồn tại."); }
             catch (Exception ex) when (ex is SqlException or InventoryConfigurationException) { return Unavailable(); }
         }).WithName("CreateIssue").ProducesProblem(503);
-        group.MapPost("/{issueId:guid}/confirm", async Task<Results<Ok<CreatedIssue>, Conflict<ProblemDetails>, ProblemHttpResult>> (Guid issueId, IStoredProcedureExecutor procedures, CancellationToken ct) =>
+        group.MapPost("/{issueId:guid}/confirm", async Task<Results<Ok<CreatedIssue>, Conflict<ProblemDetails>, ProblemHttpResult>> (Guid issueId, IStoredProcedureExecutor procedures, NotificationSocket sockets, CancellationToken ct) =>
         {
             try
             {
@@ -59,7 +60,9 @@ public static class IssueCommands
                 await using var command = procedures.CreateCommand("dbo.usp_Issue_Confirm", conn, tx);
                 command.Parameters.AddWithValue("@issue", issueId);
                 if ((int)(await command.ExecuteScalarAsync(ct))! == 0) return Conflict("Phiếu không còn là bản nháp hoặc số lượng xuất vượt tồn kho.");
+                await NotificationEndpoints.CreateStockAsync(procedures, conn, tx, "issue", issueId, ct);
                 await tx.CommitAsync(ct);
+                await sockets.ChangedAsync();
                 return TypedResults.Ok(new CreatedIssue(issueId));
             }
             catch (Exception ex) when (ex is SqlException or InventoryConfigurationException) { return Unavailable(); }

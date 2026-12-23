@@ -9,12 +9,15 @@ import { LibInput } from '../../../shared/components/LibInput/LibInput'
 import { LibText } from '../../../shared/components/LibText/LibText'
 import { Modal } from '../../../shared/components/Modal/Modal'
 import { useToast } from '../../../shared/components/Toast/ToastContext'
+import { EditProductModal } from '../components/EditProductModal'
+import type { components } from '../../../shared/api/generated/schema'
 
-export function ProductsPage() {
+export function ProductsPage({ initialSearch = '' }: { initialSearch?: string }) {
   const products = useProducts()
   const createProduct = useCreateProduct()
   const showToast = useToast()
   const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState<components['schemas']['ProductDto'] | null>(null)
   const [sku, setSku] = useState('')
   const [name, setName] = useState('')
   const [unit, setUnit] = useState('')
@@ -29,10 +32,11 @@ export function ProductsPage() {
       showToast('Đã thêm nguyên liệu.', 'success')
     } catch { /* Hiển thị lỗi trong biểu mẫu. */ }
   }
-  const rows: InventoryRow[] = (products.data ?? []).map((item) => ({ id: item.id, title: item.name, subtitle: item.sku, searchText: `${item.sku} ${item.name}`, cells: [{ label: 'Đơn vị', value: item.unit }, { label: 'Tồn tối thiểu', value: String(item.minStock) }, { label: 'Trạng thái', value: <LibLabel type={item.isActive ? 'completed' : 'neutral'}>{item.isActive ? 'Đang kinh doanh' : 'Ngừng kinh doanh'}</LibLabel> }] }))
+  const rows: InventoryRow[] = (products.data ?? []).map((item) => ({ id: item.id, title: item.name, subtitle: item.sku, searchText: `${item.sku} ${item.name}`, cells: [{ label: 'Đơn vị', value: item.unit }, { label: 'Tồn tối thiểu', value: String(item.minStock) }, { label: 'Trạng thái', value: <LibLabel type={item.isActive ? 'completed' : 'neutral'}>{item.isActive ? 'Đang kinh doanh' : 'Ngừng kinh doanh'}</LibLabel> }, { label: 'Thao tác', value: <LibButton onClick={() => setEditing(item)} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#625ccb] hover:bg-[#efedfd]">Sửa</LibButton> }] }))
   if (products.isPending || products.error) return <QueryState loading={products.isPending} error={products.error} onRetry={() => void products.refetch()}/>
   return <>
-    <InventoryList title="Nguyên liệu" description="Theo dõi nguyên liệu và vật tư trong quán." icon="box" searchPlaceholder="Tìm nguyên liệu theo tên hoặc SKU..." rows={rows} action={<LibButton onClick={() => { createProduct.reset(); setOpen(true) }} className="rounded-lg bg-[#7068d8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#6058c3]">Thêm nguyên liệu</LibButton>}/>
+    <InventoryList title="Nguyên liệu" description="Theo dõi nguyên liệu và vật tư trong quán." icon="box" searchPlaceholder="Tìm nguyên liệu theo tên hoặc SKU..." rows={rows} initialQuery={initialSearch} action={<LibButton onClick={() => { createProduct.reset(); setOpen(true) }} className="rounded-lg bg-[#7068d8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#6058c3]">Thêm nguyên liệu</LibButton>}/>
+    {editing && <EditProductModal product={editing} onClose={() => setEditing(null)}/>}
     <Modal open={open} title="Thêm nguyên liệu" onClose={() => setOpen(false)}>
       <form onSubmit={(event) => void submit(event)} className="mt-5 space-y-4">
         <label className="block text-sm text-[#343544]">Mã SKU<LibInput required maxLength={100} value={sku} onChange={(event) => setSku(event.target.value)} className="mt-2" /></label>

@@ -5,10 +5,10 @@ import { LibInput } from '../LibInput/LibInput'
 import { LibTable, type LibTableColumn } from '../LibTable/LibTable'
 
 export type InventoryRow = { id: string; title: string; subtitle: string; cells: { label: string; value: ReactNode }[]; searchText: string }
-type InventoryListProps = { title: string; description: string; icon: IconName; searchPlaceholder: string; rows: InventoryRow[]; action?: ReactNode }
+type InventoryListProps = { title: string; description: string; icon: IconName; searchPlaceholder: string; rows: InventoryRow[]; action?: ReactNode; initialQuery?: string }
 
-export function InventoryList({ title, description, icon, searchPlaceholder, rows, action }: InventoryListProps) {
-  const [query, setQuery] = useState('')
+export function InventoryList({ title, description, icon, searchPlaceholder, rows, action, initialQuery = '' }: InventoryListProps) {
+  const [query, setQuery] = useState(initialQuery)
   const inputId = useId()
   const normalized = query.trim().toLocaleLowerCase('vi')
   const filtered = rows.filter((row) => row.searchText.toLocaleLowerCase('vi').includes(normalized))

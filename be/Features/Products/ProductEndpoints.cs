@@ -8,6 +8,7 @@ using be.Infrastructure.Persistence;
 namespace be.Features.Products;
 
 public sealed record SaveProductRequest(string Sku, string Name, string Unit, decimal MinStock, bool IsActive = true);
+public sealed record UpdateProductDetails(string Sku, string Name, string Unit, bool IsActive);
 public sealed record SetMinStock(decimal Expected, decimal Value);
 
 public static class ProductEndpoints
@@ -57,6 +58,16 @@ public static class ProductEndpoints
             catch (SqlException ex) when (ex.Number is 2601 or 2627) { return TypedResults.Conflict(new ProblemDetails { Title = "Mã SKU đã tồn tại.", Status = 409 }); }
             catch (Exception ex) when (ex is SqlException or InventoryConfigurationException) { return Unavailable(); }
         }).WithName("UpdateProduct").ProducesProblem(503);
+        products.MapPut("/{id:guid}/details", async Task<Results<NoContent, ValidationProblem, NotFound, Conflict<ProblemDetails>, ProblemHttpResult>> (Guid id, UpdateProductDetails input, IStoredProcedureExecutor procedures, CancellationToken ct) =>
+        {
+            var errors = Validate(new SaveProductRequest(input.Sku, input.Name, input.Unit, 0, input.IsActive));
+            if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
+            try {
+                var updated = await procedures.QueryAsync("dbo.usp_Product_UpdateDetails", p => { p.Add("@id", SqlDbType.UniqueIdentifier).Value = id; p.Add("@sku", SqlDbType.NVarChar, 100).Value = input.Sku.Trim(); p.Add("@name", SqlDbType.NVarChar, 200).Value = input.Name.Trim(); p.Add("@unit", SqlDbType.NVarChar, 50).Value = input.Unit.Trim(); p.Add("@active", SqlDbType.Bit).Value = input.IsActive; }, async (reader, token) => await reader.ReadAsync(token) ? reader.GetInt32(0) : 0, ct);
+                return updated == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
+            } catch (SqlException ex) when (ex.Number is 2601 or 2627) { return TypedResults.Conflict(new ProblemDetails { Title = "Mã SKU đã tồn tại.", Status = 409 }); }
+            catch (Exception ex) when (ex is SqlException or InventoryConfigurationException) { return Unavailable(); }
+        }).WithName("UpdateProductDetails").ProducesProblem(503);
         products.MapPut("/{id:guid}/min-stock", async Task<Results<NoContent, BadRequest, Conflict, ProblemHttpResult>> (Guid id, SetMinStock input, IStoredProcedureExecutor procedures, CancellationToken ct) =>
         {
             if (input.Expected < 0 || input.Value < 0 || input.Expected >= 1000000000000000m || input.Value >= 1000000000000000m || decimal.Round(input.Expected,3)!=input.Expected || decimal.Round(input.Value,3)!=input.Value) return TypedResults.BadRequest();

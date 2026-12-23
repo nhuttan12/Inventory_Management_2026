@@ -76,3 +76,7 @@ Chạy hồi quy `dotnet test be.tests/be.tests.csproj` từ thư mục gốc tr
 Quản lý nhân viên và vai trò dùng quyền `staff.manage`, gọi stored procedure trong transaction và không cho tự khóa hoặc xóa quyền quản trị cuối cùng. Kiểm kê ghi nhận chênh lệch theo lô, lý do, người dùng và số tồn được đối chiếu trước khi ghi.
 
 Thông tin quán và ảnh riêng của món lưu trong database; đọc qua view hoặc procedure, cập nhật qua procedure có tham số. API ảnh giới hạn 3 MB, chấp nhận PNG/JPEG/WebP, kiểm tra chữ ký file và trả `X-Content-Type-Options: nosniff`. API cài đặt đọc bằng quyền `menu.read`, ghi thông tin quán bằng `staff.manage`; thay ngưỡng tồn dùng `inventory.write` và đối chiếu giá trị cũ để tránh ghi đè đồng thời.
+
+Sửa thông tin nguyên liệu qua `usp_Product_UpdateDetails` không thay đổi ngưỡng tồn. Sửa nhóm món, size, nhóm tùy chọn, topping và giá món qua các procedure cập nhật chuyên biệt; kiểm tra dữ liệu, quyền và báo lỗi trùng hoặc không tồn tại. Không cập nhật giá và tên đã lưu trong dòng đơn bán khi sửa thực đơn.
+
+Tìm kiếm kiểm tra từng quyền đọc trước khi gọi `usp_GlobalSearch`. Thông báo xác nhận nhập/xuất được tạo trong cùng transaction với nghiệp vụ, lưu theo người dùng và chỉ cho chủ sở hữu đánh dấu đã đọc. WebSocket xác thực bằng cookie, yêu cầu quyền đọc kho và kiểm tra Origin; chỉ gửi tín hiệu thay đổi, client tải lại dữ liệu có phân quyền. Mất kết nối không làm mất thông báo đã lưu.

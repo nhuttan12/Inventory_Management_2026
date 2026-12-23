@@ -35,6 +35,10 @@ Mật khẩu khởi tạo cho các tài khoản mới là `123123`, được mã
 
 Các view phân loại thực đơn và `usp_MenuMetadata_List` nằm trong schema chung. API metadata đọc cả nhóm món, size và nhóm tùy chọn chưa được gắn vào món; khi cập nhật database đã tồn tại, áp dụng các đối tượng `CREATE OR ALTER` tương ứng trước khi dùng API này.
 
+Khi cập nhật database đã có dữ liệu cho chức năng chỉnh sửa danh mục, áp dụng riêng các định nghĩa `usp_Product_UpdateDetails`, `usp_MenuCategory_Update`, `usp_MenuSize_Update`, `usp_MenuOptionGroup_Update`, `usp_MenuOption_Update` và `usp_MenuItemSize_UpdatePrice` từ file schema; không chạy lại toàn bộ baseline. Giá trên đơn đã lưu được chụp tại thời điểm tạo đơn, không đổi theo giá thực đơn mới.
+
+Tìm kiếm và thông báo nằm trong phần `Search and per-user notifications` ở cuối schema. Với database đã có dữ liệu, áp dụng riêng phần này; bảng `UserNotifications` tạo có điều kiện, các view và procedure dùng `CREATE OR ALTER`. Thông báo hiện được tạo khi xác nhận đợt nhập hoặc phiếu xuất và lưu riêng cho người dùng có quyền đọc kho tại thời điểm xác nhận.
+
 ```powershell
 sqlcmd -S "<server>" -d "<database-trong>" -E -b -i .\script\schema\InventorySchema.sql
 ```

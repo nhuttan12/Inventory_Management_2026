@@ -127,4 +127,8 @@ Danh mục nhóm món, size và tùy chọn thực đơn lấy từ `GET /api/me
 
 Cài đặt nội bộ quản lý tên, điện thoại, địa chỉ quán và ngưỡng tồn tối thiểu theo nguyên liệu. Dùng query theo feature, làm mới cache liên quan sau khi lưu; ngưỡng gửi kèm giá trị đã quan sát để backend phát hiện thay đổi đồng thời. Không lưu trạng thái phiên hoặc token trong localStorage.
 
+Sửa thông tin nguyên liệu dùng API `details` để không ghi đè ngưỡng tồn; đổi đơn vị không tự quy đổi số liệu cũ. Sửa giá và phân loại thực đơn qua mutation trong feature menu, làm mới cache `menu` sau khi lưu và hiển thị lỗi trùng dữ liệu. Giá trong đơn đã tạo là giá được lưu tại thời điểm tạo đơn.
+
+Tìm kiếm header dùng API theo quyền, debounce và cho phép đi tới bản ghi. Thông báo dùng query theo ID phiên, nhận tín hiệu WebSocket cùng origin rồi làm mới cache; tự kết nối lại và tải lại sau gián đoạn. Xóa cache tìm kiếm/thông báo khi đổi phiên, không lưu token ở frontend.
+
 Nhập Excel gồm tải mẫu, kiểm tra file và xem trước, rồi tạo đợt nháp. Xác nhận đợt nhập là thao tác riêng để cập nhật tồn. API Excel kiểm tra quyền `inventory.write`; các file lỗi không tạo một phần đợt.
