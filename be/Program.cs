@@ -51,6 +51,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.MapAiChat();
+app.MapConversations();
 app.MapAuth();
 app.MapMenu();
 app.MapMenuCommands();

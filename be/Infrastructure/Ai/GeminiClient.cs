@@ -23,7 +23,7 @@ public sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOptions>
         request.Headers.Add("x-goog-api-key", settings.ApiKey);
         request.Content = JsonContent.Create(new
         {
-            systemInstruction = new { parts = new[] { new { text = "Bạn là trợ lý thử nghiệm quản lý kho. Trả lời bằng tiếng Việt. Bạn chưa kết nối dữ liệu kho và không thể tra cứu, tạo phiếu hay nhập kho. Không tự bịa số liệu hoặc khẳng định đã thực hiện thao tác. Nếu được yêu cầu hãy giải thích giới hạn này và hỏi thông tin cần thiết." } } },
+            systemInstruction = new { parts = new[] { new { text = "Bạn là trợ lý thử nghiệm quản lý kho. Trả lời bằng tiếng Việt. Hệ thống hỗ trợ tra cứu tồn kho bằng cách hỏi tồn kèm mã SKU hoặc tên đầy đủ; dữ liệu được backend trả trực tiếp, bạn không có công cụ truy cập dữ liệu. Bạn chưa thể tạo phiếu hay nhập kho. Không tự bịa số liệu hoặc khẳng định đã thực hiện thao tác; hãy nêu rõ giới hạn khi được hỏi." } } },
             contents = messages.Select(m => new { role = m.Role == "assistant" ? "model" : "user", parts = new[] { new { text = m.Content } } })
         });
         try

@@ -78,6 +78,22 @@ public sealed class InventoryApiTests
     }
 
     [Fact]
+    public async Task Chat_StockLookup_Uses_Inventory_And_Asks_When_Product_Is_Missing()
+    {
+        await using var factory = CreateFactory(new FakeInventoryReader());
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Requested-With", "XMLHttpRequest");
+        var found = await client.PostAsJsonAsync("/api/chat/messages", new { messages = new[] { new { role = "user", content = "Tồn kho SP001 còn bao nhiêu?" } } });
+        Assert.Equal(HttpStatusCode.OK, found.StatusCode);
+        Assert.Contains("0 Cái", (await found.Content.ReadFromJsonAsync<be.Features.AiChat.ChatResponse>())!.Content);
+        var missing = await client.PostAsJsonAsync("/api/chat/messages", new { messages = new[] { new { role = "user", content = "Kiểm tra tồn kho" } } });
+        var clarification = (await missing.Content.ReadFromJsonAsync<be.Features.AiChat.ChatResponse>())!.Content;
+        Assert.Contains("mã SKU", clarification);
+        var followUp = await client.PostAsJsonAsync("/api/chat/messages", new { messages = new[] { new { role = "user", content = "Kiểm tra tồn kho" }, new { role = "assistant", content = clarification }, new { role = "user", content = "SP001" } } });
+        Assert.Contains("0 Cái", (await followUp.Content.ReadFromJsonAsync<be.Features.AiChat.ChatResponse>())!.Content);
+    }
+
+    [Fact]
     public async Task Product_Writes_Require_Authentication_In_Production()
     {
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment("Production"));

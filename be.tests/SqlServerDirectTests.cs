@@ -89,6 +89,7 @@ public sealed class SqlServerDirectTests
             Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await client.GetAsync("/api/auth/me")).StatusCode);
             Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await client.GetAsync("/api/search?q=SP001")).StatusCode);
             Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await client.GetAsync("/api/notifications")).StatusCode);
+            Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await client.GetAsync("/api/chat/sessions")).StatusCode);
             Assert.Equal(System.Net.HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/auth/login", new { userName = "test", password = "test-password-123" })).StatusCode);
             Assert.Equal("test", (await client.GetFromJsonAsync<AuthUserResponse>("/api/auth/me"))!.UserName);
             Assert.Equal(System.Net.HttpStatusCode.Forbidden, (await client.GetAsync("/api/search?q=SP001")).StatusCode);
@@ -168,6 +169,11 @@ public sealed class SqlServerDirectTests
             var adminLogin = await client.PostAsJsonAsync("/api/auth/login", new { userName = "demo.admin", password = "123123" });
             Assert.Equal(System.Net.HttpStatusCode.OK, adminLogin.StatusCode);
             var sessionCookie = adminLogin.Headers.GetValues("Set-Cookie").First(value => value.StartsWith("stockwise.session=")).Split(';')[0];
+            var newConversation = await client.PostAsync("/api/chat/sessions", null);
+            Assert.Equal(System.Net.HttpStatusCode.OK, newConversation.StatusCode);
+            var conversationId = (await newConversation.Content.ReadFromJsonAsync<be.Features.Menu.MenuCreated>())!.Id;
+            Assert.Contains((await client.GetFromJsonAsync<List<be.Features.AiChat.ConversationDto>>("/api/chat/sessions"))!, item => item.Id == conversationId);
+            Assert.Empty((await client.GetFromJsonAsync<List<be.Features.AiChat.ConversationMessageDto>>($"/api/chat/sessions/{conversationId}/messages"))!);
             var oldPrice = drink.Sizes[0].Price;
             Assert.Equal(System.Net.HttpStatusCode.NoContent, (await client.PutAsJsonAsync($"/api/menu/items/{drink.Id}/sizes/{drink.Sizes[0].Id}/price", new { price = oldPrice + 1000m })).StatusCode);
             Assert.Equal(System.Net.HttpStatusCode.NoContent, (await client.PutAsJsonAsync($"/api/menu/options/{choice.Id}", new { name = choice.Name, priceAdjustment = choice.PriceAdjustment + 1000m })).StatusCode);
@@ -347,6 +353,8 @@ public sealed class SqlServerDirectTests
             using var otherClient = factory.CreateClient();
             otherClient.DefaultRequestHeaders.Add("X-Requested-With", "XMLHttpRequest");
             otherClient.DefaultRequestHeaders.Add("Cookie", warehouseCookie!);
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, (await otherClient.GetAsync($"/api/chat/sessions/{conversationId}/messages")).StatusCode);
+            Assert.DoesNotContain((await otherClient.GetFromJsonAsync<List<be.Features.AiChat.ConversationDto>>("/api/chat/sessions"))!, item => item.Id == conversationId);
             Assert.Equal(System.Net.HttpStatusCode.NotFound, (await otherClient.PutAsync($"/api/notifications/{receiptNotification.Id}/read", null)).StatusCode);
             Assert.Equal(System.Net.HttpStatusCode.NoContent, (await client.PutAsync($"/api/notifications/{receiptNotification.Id}/read", null)).StatusCode);
             Assert.NotNull(Assert.Single((await client.GetFromJsonAsync<List<be.Features.Notifications.NotificationDto>>("/api/notifications"))!, item => item.Id == receiptNotification.Id).ReadAt);

@@ -7,6 +7,7 @@ import { LibLabel, type LibLabelType } from './shared/components/LibLabel/LibLab
 import { useState, type FormEvent } from 'react'
 import './App.css'
 import { useSendChatMessage } from './features/ai-chat/queries/useSendChatMessage'
+import { AssistantMessageContent } from './features/ai-chat/components/AssistantMessageContent'
 import type { ChatMessage } from './features/ai-chat/api/chatApi'
 import { useToast } from './shared/components/Toast/ToastContext'
 import { ProductsPage } from './features/products/pages/ProductsPage'
@@ -23,6 +24,7 @@ import { ReportsPage } from './features/reports/pages/ReportsPage'
 import { useSession } from './features/auth/queries/useSession'
 import { SettingsPage } from './features/settings/pages/SettingsPage'
 import { useShopSettings } from './features/settings/queries/useShopSettings'
+import { LoginPage } from './features/auth/pages/LoginPage'
 
 const nav: { label: string; icon: IconName }[] = [{ label: 'Tổng quan', icon: 'grid' }, { label: 'Bán hàng', icon: 'receipt' }, { label: 'Thực đơn', icon: 'coffee' }, { label: 'Nguyên liệu', icon: 'box' }, { label: 'Kho hàng', icon: 'warehouse' }, { label: 'Phiếu kho', icon: 'file' }, { label: 'Nhân viên', icon: 'users' }, { label: 'Báo cáo', icon: 'chart' }, { label: 'Trợ lý AI', icon: 'sparkle' }]
 const prompts: { title: string; description: string; icon: IconName; text: string }[] = [
@@ -32,6 +34,13 @@ const prompts: { title: string; description: string; icon: IconName; text: strin
   { title: 'Tìm phiếu kho', description: 'Xem lại lịch sử giao dịch', icon: 'clock', text: 'Cho tôi xem các phiếu nhập gần đây' },
 ]
 function App() {
+  const session = useSession()
+  if (session.isPending || session.isError) return <main className="flex min-h-dvh items-center justify-center bg-[#f8f9fc] px-4"><QueryState loading={session.isPending} error={session.error} onRetry={() => void session.refetch()}/></main>
+  if (!session.data) return <LoginPage/>
+  return <Workspace key={session.data.id}/>
+}
+
+function Workspace() {
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const chat = useSendChatMessage()
@@ -104,7 +113,7 @@ function App() {
         <div className="dashboard-grid"><section id="assistant" className="panel assistant-panel"><div className="panel-header"><div className="panel-heading"><LibText className="ai-icon"><Icon name="sparkle" size={19}/></LibText><div><LibText as="h2">Trợ lý kho AI <LibText className="beta">BETA</LibText></LibText><LibText as="p">Người đồng hành thông minh của bạn</LibText></div></div></div>
           <div className="assistant-intro"><div className="assistant-orb"><Icon name="sparkle" size={24}/></div><LibText as="h3">Xin chào, tôi có thể giúp gì?</LibText><LibText as="p">Hỏi tôi về kho hàng, tạo phiếu hoặc bắt đầu một tác vụ.<br/> Mọi thứ thật đơn giản, chỉ bằng một cuộc trò chuyện.</LibText></div>
           <div className="prompt-grid">{prompts.map((prompt) => <LibButton className="prompt-card" key={prompt.title} onClick={() => { if (prompt.title === 'Nhập từ Excel') { setOpenExcelImport(true); setPage('Phiếu kho'); window.scrollTo({ top: 0 }); return } setInput(prompt.text); document.getElementById('chat-input')?.focus() }}><LibText className="prompt-icon"><Icon name={prompt.icon} size={16}/></LibText><LibText><LibText as="strong">{prompt.title}</LibText><LibText as="small">{prompt.description}</LibText></LibText><Icon name="arrow" size={15}/></LibButton>)}</div>
-          {messages.length > 0 && <div className="conversation" aria-live="polite">{messages.map((message, index) => message.role === 'user' ? <div className="user-message" key={index}>{message.content}</div> : <div className="assistant-message" key={index}><LibText className="mini-ai"><Icon name="sparkle" size={14}/></LibText><LibText>{message.content}</LibText></div>)}{chat.isPending && <div className="assistant-message">Đang xử lý...</div>}</div>}
+          {messages.length > 0 && <div className="conversation !max-h-80 sm:!max-h-96" aria-live="polite">{messages.map((message, index) => message.role === 'user' ? <div className="user-message whitespace-pre-wrap break-words" key={index}>{message.content}</div> : <div className="assistant-message" key={index}><LibText className="mini-ai"><Icon name="sparkle" size={14}/></LibText><AssistantMessageContent content={message.content}/></div>)}{chat.isPending && <div className="assistant-message">Đang xử lý...</div>}</div>}
           <form className="chat-form" onSubmit={submit}><label className="sr-only" htmlFor="chat-input">Nhắn cho trợ lý AI</label><LibInput id="chat-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Hỏi tôi bất cứ điều gì về kho hàng..."/><div className="chat-tools"><LibButton type="button" className="attach" onClick={() => { setOpenExcelImport(true); setPage('Phiếu kho'); window.scrollTo({ top: 0 }) }} aria-label="Đính kèm file"><Icon name="clip" size={16}/> <LibText>Đính kèm</LibText></LibButton><LibText className="chat-hint">AI có thể mắc lỗi. Vui lòng kiểm tra thông tin.</LibText><LibButton type="submit" className="send" aria-label="Gửi tin nhắn"><Icon name="arrow" size={18}/></LibButton></div></form>
         </section><div className="right-column"><section className="panel activity-panel"><div className="block-heading"><div><LibText as="h2">Phiếu nhập gần đây</LibText><LibText as="p">Các phiếu mới nhất</LibText></div><LibButton className="text-button" onClick={() => chooseNav('Phiếu kho')}>Xem tất cả <Icon name="arrow" size={14}/></LibButton></div><div className="activity-list">{receiptsQuery.isPending ? <LibText as="p" className="py-4 text-xs text-[#858797]">Đang tải...</LibText> : !receiptsQuery.error && recent.length === 0 ? <LibText as="p" className="py-4 text-xs text-[#858797]">Chưa có phiếu nhập.</LibText> : recent.map((item) => <div className="activity" key={item.code}><LibText className="activity-icon down">↙</LibText><div className="activity-info"><div><LibText as="strong">{item.code}</LibText><LibLabel type={item.statusType}>{item.status}</LibLabel></div><LibText as="p">{item.type} · {item.name}</LibText><LibText as="small">{item.date}</LibText></div></div>)}</div><LibButton className="activity-footer" onClick={() => chooseNav('Phiếu kho')}>Xem phiếu nhập <Icon name="arrow" size={14}/></LibButton></section>
           </div></div>

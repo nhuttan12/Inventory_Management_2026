@@ -25,12 +25,20 @@ Phạm vi là hệ thống quản lý nội bộ. Thanh toán nằm ngoài đợ
 
 ## Còn lại
 
+### Lỗi phát hiện khi kiểm thử tổng quan
+
+- [ ] **Ưu tiên cao — bảo mật phiên chat:** đã tách giao diện theo phiên và kiểm thử đăng xuất rồi đăng nhập lại: hội thoại cũ không còn hiển thị. Cần kiểm thử bổ sung khi đổi tài khoản và khi phản hồi đang xử lý trở về sau lúc phiên thay đổi trước khi đóng mục này.
+- [ ] **Ưu tiên cao — nhận diện ý định chat:** không tra cứu tồn kho chỉ vì câu có chữ “tồn”; xử lý câu phủ định, câu không liên quan và hỏi lại khi không rõ ý định. Đã tái hiện: “Tôi không muốn xem tồn kho TEST-SP-001” vẫn trả về số tồn.
+- [ ] Bổ sung kiểm thử tự động frontend cho đăng nhập/đăng xuất, cô lập hội thoại theo tài khoản, trạng thái lỗi và các luồng nghiệp vụ chính; hiện `fe/package.json` chưa có lệnh test frontend.
+- [ ] Hoàn thành và kiểm thử hồi quy phần AI agent bên dưới, bao gồm lịch sử theo tài khoản, tra cứu theo quyền và nhập kho sau khi xác nhận.
+- [ ] Chạy lại hồi quy sau khi sửa từng lỗi và kiểm thử trực tiếp các luồng desktop/mobile còn thiếu; cập nhật kết quả trong báo cáo kiểm thử.
+
 ### AI agent
 
 - [ ] Nhận diện yêu cầu và ngữ cảnh hội thoại để chọn tác vụ phù hợp; hỏi lại thông tin còn thiếu hoặc chưa rõ.
-- [ ] Kết nối AI với các công cụ backend được phép để tra cứu sản phẩm, tồn kho và phiếu kho theo quyền của người dùng.
+- [ ] Kết nối AI với các công cụ backend được phép để tra cứu sản phẩm, tồn kho và phiếu kho theo quyền của người dùng. Đã hỗ trợ tra cứu tồn theo từ khóa “tồn” và SKU hoặc tên đầy đủ, kể cả hỏi bổ sung; chưa có nhận diện ý định tổng quát hoặc tra cứu phiếu.
 - [ ] Hỗ trợ nhập kho qua chat: thu thập phiếu, đợt, lô và nguyên liệu; kiểm tra dữ liệu, hiển thị bản xem trước và chờ người dùng xác nhận trước khi thực hiện tác vụ ghi.
-- [ ] Lưu và tải lại lịch sử hội thoại theo người dùng; hiện lịch sử chỉ được giữ ở trình duyệt.
+- [ ] Lưu và tải lại lịch sử hội thoại theo người dùng; đã thêm API tạo/liệt kê phiên và đọc tin nhắn có kiểm tra chủ sở hữu, nhưng chưa nối lưu tin nhắn hoặc giao diện và chưa áp dụng schema lên database phát triển.
 - [ ] Kiểm thử hội thoại nhiều lượt, thiếu thông tin, dữ liệu không hợp lệ, phân quyền và thao tác xác nhận nhập kho.
 
 ### Nguyên liệu và thực đơn
