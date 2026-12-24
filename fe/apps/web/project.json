@@ -1,0 +1,27 @@
+{
+  "name": "web",
+  "projectType": "application",
+  "sourceRoot": "apps/web/src",
+  "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": { "cwd": "apps/web", "command": "vite" }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": { "cwd": "apps/web", "command": "eslint ." }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "cwd": "apps/web", "command": "tsc --noEmit -p tsconfig.app.json" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": { "cwd": "apps/web", "command": "tsc -b && vite build" }
+    },
+    "preview": {
+      "executor": "nx:run-commands",
+      "options": { "cwd": "apps/web", "command": "vite preview" }
+    }
+  }
+}

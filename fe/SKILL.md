@@ -5,7 +5,7 @@ description: Quy ước phát triển frontend React, TypeScript và Vite theo f
 
 # Quy ước frontend
 
-Áp dụng khi phát triển trong `fe/`. Project hiện là React + TypeScript + Vite khởi tạo; cấu trúc dưới đây là đích hướng tới, chỉ tạo thư mục và cài thư viện khi chức năng thực sự cần. Ưu tiên yêu cầu trực tiếp của người dùng và quy ước bắt buộc khác của repository nếu có.
+Áp dụng khi phát triển trong `fe/`. Đây là Nx workspace; ứng dụng React + TypeScript + Vite hiện nằm tại `apps/web/`. Các đường dẫn `src/` trong tài liệu này được tính từ `apps/web/`. Chỉ tạo ứng dụng mobile và thư viện dùng chung khi thực sự triển khai; không chia sẻ component DOM trực tiếp với React Native. Ưu tiên yêu cầu trực tiếp của người dùng và quy ước bắt buộc khác của repository nếu có.
 
 ## Cấu trúc theo feature
 
@@ -112,14 +112,14 @@ Thiết kế theo phong cách **Minimalism kết hợp Bento Grid**, trên nền
 - Bento Grid chuyển sang một cột khi không đủ chỗ; bảng có thể cuộn ngang hoặc chuyển thành danh sách thẻ mà vẫn giữ đầy đủ dữ liệu và thao tác. Modal và form cần vừa màn hình, cuộn được và không làm mất ngữ cảnh.
 - Các vùng chạm cần đủ lớn, có khoảng cách, tương phản và trạng thái focus rõ ràng; không thiết kế hành động chỉ có thể dùng bằng hover. Kiểm tra nội dung dài, xoay màn hình, thu phóng và trạng thái bàn phím khi phù hợp.
 - Tách quy tắc nghiệp vụ, kiểu dữ liệu, validation và xử lý API khỏi component trình bày; hạn chế phụ thuộc trực tiếp vào DOM hoặc browser API trong phần logic có thể tái sử dụng. Đặt các thao tác phụ thuộc nền tảng như chọn file, lưu trữ và điều hướng sau lớp adapter khi thật sự cần.
-- Web responsive và ứng dụng mobile native là hai mục tiêu khác nhau: React DOM, CSS và API trình duyệt không mặc định chạy được trên React Native. Ưu tiên thiết kế hợp đồng API và logic độc lập nền tảng để sau này xem xét chia sẻ; không dựng monorepo hoặc thêm framework mobile khi chưa có yêu cầu triển khai.
+- Web responsive và ứng dụng mobile native là hai mục tiêu khác nhau: React DOM, CSS và API trình duyệt không mặc định chạy được trên React Native. Ưu tiên thiết kế hợp đồng API và logic độc lập nền tảng để sau này xem xét chia sẻ; chỉ thêm ứng dụng mobile và thư viện dùng chung khi triển khai thực tế.
 - Khi kiểm tra giao diện, xem ít nhất màn hình điện thoại hẹp, tablet và desktop; thử luồng chat, upload Excel, xem lỗi và xác nhận phiếu bằng thao tác chạm hoặc giả lập phù hợp. Ghi rõ nếu chưa thể kiểm tra trên thiết bị thật.
 
 ## Kiểm tra trước khi hoàn tất
 
 Phiên đăng nhập được kiểm tra qua `GET /api/auth/me` và TanStack Query; cookie phiên HttpOnly do backend quản lý, frontend không đọc hoặc lưu token trong localStorage. Phân biệt trạng thái đang kiểm tra, chưa đăng nhập, đã đăng nhập và lỗi kết nối.
 
-Chạy `npm run lint` và `npx tsc --noEmit -p tsconfig.app.json` trong `fe/` khi thay đổi code để kiểm tra lỗi; không chạy build chỉ nhằm kiểm tra lỗi. Chạy test liên quan nếu đã có. Với thay đổi giao diện, kiểm tra các trạng thái chính và responsive. Không báo là đã kiểm tra những bước chưa chạy.
+Chạy `npm run lint` và `npm run typecheck` trong `fe/` khi thay đổi code để kiểm tra lỗi; không chạy build chỉ nhằm kiểm tra lỗi. Dùng `npm run dev` để chạy web. Vite đọc cấu hình `.env.development.local` tại gốc `fe/`. Chạy test liên quan nếu đã có. Với thay đổi giao diện, kiểm tra các trạng thái chính và responsive. Không báo là đã kiểm tra những bước chưa chạy.
 
 Danh mục nhóm món, size và tùy chọn thực đơn lấy từ `GET /api/menu/metadata`, kể cả khi chưa có món tham chiếu; dùng TanStack Query theo feature và làm mới cache `menu` sau thao tác ghi. `LibInput` hỗ trợ text, search, password, number và date; dùng `LibSelect` cho danh sách chọn, `LibChoice` cho checkbox/radio và `LibDateRangeModal` cho khoảng ngày. Thẻ HTML gốc được dùng bên trong chính các component Lib.
 

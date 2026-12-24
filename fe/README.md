@@ -1,4 +1,17 @@
-# React + TypeScript + Vite
+# Frontend workspace
+
+Nx quản lý ứng dụng web tại `apps/web/`. Chạy các lệnh dưới đây từ thư mục `fe/`:
+
+```sh
+npm install
+npm run dev
+npm run lint
+npm run typecheck
+```
+
+Web dùng Vite proxy `/api` đến backend tại `http://localhost:5113` và đọc file `.env.development.local` ở gốc `fe/`. Sau khi backend chạy, dùng `npm run api:generate` để cập nhật kiểu OpenAPI của web. Ứng dụng mobile chưa được tạo.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

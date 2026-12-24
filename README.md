@@ -131,7 +131,7 @@ Vite chuyển `/api` đến `http://localhost:5113`. Đặt `Gemini:ApiKey`, `Ge
 
 Backend gọi stored procedure qua `IStoredProcedureExecutor`; procedure đọc view và dùng function khi cần tính toán nghiệp vụ. Phần mở rộng `CAFE EXTENSION V1` nằm cuối script schema, phải áp dụng riêng trên database đã chạy baseline; không chạy lại các lệnh tạo bảng baseline trên database có dữ liệu.
 
-Kiểm tra frontend bằng `npm run lint` và `npx tsc -b`; chạy hồi quy backend bằng `dotnet test be.tests/be.tests.csproj` ở thư mục gốc trước khi chạy ứng dụng. Test SQL thực tế dùng LocalDB riêng và bật bằng `$env:INVENTORY_TEST_LOCALDB='1'`; chi tiết ở [backend conventions](be/SKILL.md). Khi API thay đổi, chạy backend Development rồi `npm run api:generate` trong `fe` để sinh lại kiểu TypeScript từ OpenAPI; `openapi-fetch` dùng các kiểu đó. Xem thêm [frontend conventions](fe/SKILL.md).
+Frontend là Nx workspace trong `fe/`, ứng dụng web nằm trong `fe/apps/web/`. Trong `fe/`, chạy `npm run lint` và `npm run typecheck` để kiểm tra frontend. Chạy hồi quy backend bằng `dotnet test be.tests/be.tests.csproj` ở thư mục gốc trước khi chạy ứng dụng. Test SQL thực tế dùng LocalDB riêng và bật bằng `$env:INVENTORY_TEST_LOCALDB='1'`; chi tiết ở [backend conventions](be/SKILL.md). Khi API thay đổi, chạy backend Development rồi `npm run api:generate` trong `fe` để sinh lại kiểu TypeScript từ OpenAPI; `openapi-fetch` dùng các kiểu đó. Xem thêm [frontend conventions](fe/SKILL.md).
 
 ## Lộ trình dự kiến
 

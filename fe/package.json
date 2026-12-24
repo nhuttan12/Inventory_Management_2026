@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "api:generate": "openapi-typescript http://localhost:5113/openapi/v1.json -o src/shared/api/generated/schema.d.ts",
-    "preview": "vite preview"
+    "dev": "nx run web:dev --outputStyle=stream",
+    "build": "nx run web:build",
+    "lint": "nx run web:lint",
+    "typecheck": "nx run web:typecheck",
+    "api:generate": "openapi-typescript http://localhost:5113/openapi/v1.json -o apps/web/src/shared/api/generated/schema.d.ts",
+    "preview": "nx run web:preview"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.8",
@@ -31,10 +32,12 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
+    "nx": "^24.2.1",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.73.0",
     "vite": "^8.4.0"
-  }
+  },
+  "nx": {}
 }
