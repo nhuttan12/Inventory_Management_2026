@@ -5,11 +5,14 @@ Nx quản lý ứng dụng web tại `apps/web/`. Chạy các lệnh dưới đ�
 ```sh
 npm install
 npm run dev
+npm run dev:mobile
 npm run lint
-npm run typecheck
+npm run typecheck:web
+npm run typecheck:mobile
+npm run typecheck:all
 ```
 
-Web dùng Vite proxy `/api` đến backend tại `http://localhost:5113` và đọc file `.env.development.local` ở gốc `fe/`. Sau khi backend chạy, dùng `npm run api:generate` để cập nhật kiểu OpenAPI của web. Ứng dụng mobile chưa được tạo.
+Web dùng Vite proxy `/api` đến backend tại `http://localhost:5113` và đọc file `.env.development.local` ở gốc `fe/`. Sau khi backend chạy, dùng `npm run api:generate` để cập nhật kiểu OpenAPI của web. `npm run dev:mobile` chạy bản React Native Web, mặc định tại `http://localhost:4200`. `npm run typecheck` tiếp tục kiểm tra web để tương thích với lệnh cũ.
 
 ## React + TypeScript + Vite
 
